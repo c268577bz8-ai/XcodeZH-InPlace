@@ -1,0 +1,15 @@
+# Build artifacts and distributions
+/Build/
+/Dist/
+*.pkg
+*.zip
+*.icns
+*.iconset/
+
+# macOS / editor noise
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.swp
