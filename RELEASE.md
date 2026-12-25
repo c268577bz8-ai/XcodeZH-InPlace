@@ -1,3 +1,15 @@
+# Xcode 原位汉化与恢复 2.0.2
+
+本次迭代增加「删除备份（保留汉化）」选项。安装包的「自定安装」中，只选择「原位汉化」「恢复原版」或「删除备份」中的一项。删除备份后无法通过本工具恢复原版，需要重新安装官方 Xcode。
+
+在 [v2.0.2 发行版](https://github.com/c268577bz8-ai/XcodeZH-InPlace/releases/tag/v2.0.2) 下载 `XcodeZH-InPlace-2.0.2.pkg`、助手应用和源码包。使用前请阅读 [安装说明](INSTALLER.md) 和 [README](README.md)。
+
+本版完成编译和临时备份删除测试，未修改已安装的 Xcode 或现有备份。安装包未使用 Developer ID Installer 签名或 Apple 公证。
+
+---
+
+以下为 2.0.1 历史说明：
+
 # Xcode 原位汉化与恢复 2.0.1
 
 本版将「原位汉化」与「恢复原版」合并为一个 macOS 安装包，沿用版本检查、备份、签名校验和失败回滚。仅适用于 `/Applications/Xcode.app` 中的 Xcode 27.3（27C47）。
