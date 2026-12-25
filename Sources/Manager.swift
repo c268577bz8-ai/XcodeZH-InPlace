@@ -15,6 +15,7 @@ import UniformTypeIdentifiers
     @Published var failure = ""
     @Published var message = ""
     @Published var confirm = false
+    @Published var confirmDelete = false
     @Published var showGaps = false
     @Published var search = ""
     var gaps:[String] { (patch?.gaps ?? []).filter { search.isEmpty || $0.localizedCaseInsensitiveContains(search) } }
@@ -31,6 +32,11 @@ import UniformTypeIdentifiers
         supported=false
         do {
             try p.checkSource()
+            if p.localizedWithoutBackup {
+                status="检测到中文资源，缺少原版备份"
+                detail="助手无法恢复原版。如需还原，请重新安装官方 Xcode。"
+                return
+            }
             supported=true
             status=installed ? "已安装简体中文" : (backed ? "上次操作尚未完成" : "已找到 Xcode 27.3")
             detail=installed ? "以后可直接从原来的图标打开 Xcode。请在更新之前恢复原版。" :
@@ -52,9 +58,9 @@ import UniformTypeIdentifiers
         message=""
         guard let worker=worker else {failure=WorkerLocation.moved;return}
         let checkOriginal=action=="verify" && !p.hasBackup
-        do { try p.checkSource();if !checkOriginal {try p.requireClosed()} }
+        do { if action != "deleteBackup" {try p.checkSource();if !checkOriginal {try p.requireClosed()}} }
         catch {failure=error.localizedDescription;return}
-        progress=action=="install" ? "正在校验、备份并安装中文，请勿启动 Xcode…" :
+        progress=action=="deleteBackup" ? "正在删除备份…" : action=="install" ? "正在校验、备份并安装中文，请勿启动 Xcode…" :
             (action=="restore" ? "正在恢复原文件并验证 Apple 签名…" : "正在检查文件和签名…")
         DispatchQueue.global(qos:.userInitiated).async {
             do {
@@ -76,7 +82,7 @@ import UniformTypeIdentifiers
         panel.allowedContentTypes=[.plainText]
         guard panel.runModal() == .OK, let url=panel.url else {return}
         let text = """
-        Xcode 原位汉化助手 2.0.1
+        Xcode 原位汉化助手 2.0.2
         \(ProcessInfo.processInfo.operatingSystemVersionString)
         目标 Xcode 27.3 (27C47)
         \(status)
@@ -99,7 +105,7 @@ struct Panel: View {
                     .foregroundStyle(.white).frame(width:60,height:60)
                     .background(LinearGradient(colors:[.cyan,.blue],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:15))
                 VStack(alignment:.leading,spacing:5) {
-                    Text("Xcode 原位汉化助手 2.0.1").font(.title.bold())
+                    Text("Xcode 原位汉化助手 2.0.2").font(.title.bold())
                     Text("27.3（27C47）   /   /Applications/Xcode.app").foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -134,6 +140,7 @@ struct Panel: View {
                 Button(model.backed ? "检查安装" : "安装前检查"){model.perform("verify")}.disabled(!model.supported || (model.backed && !model.installed))
                 Button("查看未匹配短语"){model.showGaps=true}
                 Button("导出诊断…"){model.report()}
+                Button("删除备份…",role:.destructive){model.confirmDelete=true}.disabled(!model.backed)
                 Spacer()
             }
             if !model.message.isEmpty {Text(model.message).foregroundStyle(.secondary).textSelection(.enabled)}
@@ -149,6 +156,12 @@ struct Panel: View {
         } message: {
             Text(model.backed ? "将还原受影响文件并验证 Apple 签名。请保持 Xcode 关闭。" :
                 "安装会修改这台 Mac 上所有用户共用的 Xcode 并替换 Apple 签名，可能影响启动、调试、更新和发布。需要管理员授权。安装期间请勿打开 Xcode。")
+        }
+        .alert("永久删除原版备份？",isPresented:$model.confirmDelete) {
+            Button("永久删除",role:.destructive){model.perform("deleteBackup")}
+            Button("取消",role:.cancel){}
+        } message: {
+            Text("将删除本机所有用户共用的备份和安装记录，保留当前 Xcode。此操作不可撤销，如需恢复原版请改选“恢复原版并卸载”。删除后如需还原，须重新安装官方 Xcode。")
         }
         .alert("操作未完成",isPresented:Binding(get:{!model.failure.isEmpty},set:{if !$0 {model.failure=""}})) {
             Button("导出诊断…"){model.report()}

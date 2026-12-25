@@ -43,7 +43,7 @@ final class WorkerLocation: @unchecked Sendable {
     }
 
     func execute(_ action:String) throws -> String {
-        guard ["install","restore","verify","preflight"].contains(action) else {throw Problem("未知操作")}
+        guard ["install","restore","verify","deleteBackup","preflight"].contains(action) else {throw Problem("未知操作")}
         let executable=try resolve()
         let script = """
         on run argv

@@ -6,7 +6,7 @@ codesign --verify --strict -R='identifier "com.apple.dt.Xcode" and anchor apple 
 python3 -B Tools/catalog.py
 stage=$(mktemp -d "$PWD/Build/Release.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
-app="$stage/Xcode 原位汉化助手 2.0.1.app"
+app="$stage/Xcode 原位汉化助手 2.0.2.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 xcrun swift Tools/Icon.swift "$stage/Assistant.iconset"
 iconutil -c icns "$stage/Assistant.iconset" -o "$app/Contents/Resources/Assistant.icns"
@@ -30,10 +30,10 @@ else
 fi
 codesign --verify --strict "$app"
 mkdir -p Dist
-if [ -d "Dist/Xcode 原位汉化助手 2.0.1.app" ]
+if [ -d "Dist/Xcode 原位汉化助手 2.0.2.app" ]
 then
-    mv "Dist/Xcode 原位汉化助手 2.0.1.app" "$stage/previous.app"
+    mv "Dist/Xcode 原位汉化助手 2.0.2.app" "$stage/previous.app"
 fi
 mv "$app" Dist/
-ditto -c -k --keepParent --norsrc "Dist/Xcode 原位汉化助手 2.0.1.app" "$stage/app.zip"
-mv "$stage/app.zip" Dist/XcodeZH-InPlace-2.0.1-macOS.zip
+ditto -c -k --keepParent --norsrc "Dist/Xcode 原位汉化助手 2.0.2.app" "$stage/app.zip"
+mv "$stage/app.zip" Dist/XcodeZH-InPlace-2.0.2-macOS.zip

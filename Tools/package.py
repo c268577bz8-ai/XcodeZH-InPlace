@@ -5,10 +5,10 @@ from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
 dist=root/"Dist"
-stem="XcodeZH-InPlace-2.0.1-"
+stem="XcodeZH-InPlace-2.0.2-"
 binary=dist/(stem+"macOS.zip")
 source=dist/(stem+"source.zip")
-paths=[".gitignore","README.md","RELEASE.md","Licenses/Xcode-zh-MIT-LICENSE.txt",
+paths=["LICENSE",".gitignore","README.md","RELEASE.md","Licenses/Xcode-zh-MIT-LICENSE.txt",
        "Sources/Manager.swift","Sources/Worker.swift","Tools/PathCheck.swift","Tools/path-check.sh","Sources/Patch.swift","Sources/Info.plist",
        "Tools/build.sh","Tools/catalog.py","Tools/Icon.swift","Tools/package.py",
        "Tools/Trial.swift","Tools/trial.sh","INSTALLER.md","Tools/system-installer.sh"]

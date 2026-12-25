@@ -296,16 +296,39 @@ struct Patch {
         try fm.moveItem(at:Self.journal,to:done)
         try fm.removeItem(at:done)
     }
+    var localizedWithoutBackup:Bool { !hasBackup && present(Self.original.appendingPathComponent(Self.zh)) }
+
+    private func deleteBackup() throws -> String {
+        guard hasBackup else {throw Problem("未找到备份。")}
+        try secure(Self.journal,dir:true)
+        let names=try fm.contentsOfDirectory(atPath:Self.journal.path)
+        let allowed=Set(baseline.keys.map { backupFile($0).lastPathComponent }).union(["identity"])
+        guard Set(names).isSubset(of:allowed) else {throw Problem("备份目录中有未知文件，已停止删除。")}
+        let files=names.map { Self.journal.appendingPathComponent($0) }
+        for file in files {try secure(file,dir:false)}
+        if present(Self.receipt) {
+            try secure(Self.receipt,dir:false)
+            try fm.removeItem(at:Self.receipt)
+        }
+        for file in files {
+            guard unlink(file.path)==0 else {throw Problem("备份未完全删除，请重试。")}
+        }
+        guard rmdir(Self.journal.path)==0 else {throw Problem("备份目录未清空，请重试。")}
+        return "已删除备份和安装记录，Xcode 保持原状。"
+    }
     func run(_ action:String) throws -> String {
         #if !LOCAL_CHECK
         guard geteuid()==0 else {throw Problem("需要通过系统管理员授权。")}
         #else
         guard geteuid() != 0, Self.original.path.hasSuffix("/Build/TestXcode.app") else {throw Problem("测试路径异常")}
         #endif
-        try checkSource()
-        try secure(Self.original,dir:true)
-        try requireClosed()
+        if action != "deleteBackup" {
+            try checkSource()
+            try secure(Self.original,dir:true)
+            try requireClosed()
+        }
         if !present(Self.store) {
+            guard action != "deleteBackup" else {throw Problem("未找到备份。")}
             try fm.createDirectory(at:Self.store,withIntermediateDirectories:false,attributes:[.posixPermissions:0o755])
         }
         try secure(Self.store,dir:true)
@@ -314,6 +337,7 @@ struct Patch {
         defer {close(lock)}
         guard flock(lock,LOCK_EX|LOCK_NB)==0 else {throw Problem("已有操作正在执行。")}
         switch action {
+        case "deleteBackup": return try deleteBackup()
         case "verify":
             if installed {
                 try checkBackup()
